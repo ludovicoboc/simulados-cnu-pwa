@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulados CNU 2025</title>
+    <meta name="description" content="Prepare-se para o CNU com 6 simulados completos - Funciona 100% offline">
+    <meta name="theme-color" content="#1e40af">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231e40af'/><text x='50%' y='60%' font-size='50' text-anchor='middle' fill='white'>CNU</text></svg>">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="CNU 2025">
+    
+    <!-- Microsoft PWA Support -->
+    <meta name="msapplication-TileColor" content="#1e40af">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- PWA Install Banner -->
+    <div id="pwa-install-banner" class="pwa-banner hidden">
+        <div class="pwa-banner-content">
+            <div class="pwa-banner-icon">📱</div>
+            <div class="pwa-banner-text">
+                <h4>Instalar CNU 2025</h4>
+                <p>Adicione à tela inicial e use offline!</p>
+            </div>
+            <div class="pwa-banner-actions">
+                <button id="pwa-install-btn" class="btn btn--primary btn--sm">Instalar</button>
+                <button id="pwa-dismiss-btn" class="btn btn--outline btn--sm">Depois</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offline Status -->
+    <div id="offline-status" class="offline-status hidden">
+        <div class="offline-content">
+            <span class="offline-icon">📶</span>
+            <span class="offline-text">Modo Offline - Dados salvos localmente</span>
+        </div>
+    </div>
+
+    <!-- Update Available Banner -->
+    <div id="update-banner" class="update-banner hidden">
+        <div class="update-content">
+            <span class="update-icon">🚀</span>
+            <span class="update-text">Nova versão disponível!</span>
+            <button id="update-btn" class="btn btn--primary btn--sm">Atualizar</button>
+            <button id="update-dismiss" class="btn btn--outline btn--sm">Depois</button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h3>CNU 2025</h3>
+            <p>Preparando simulados...</p>
+            <div class="loading-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="loading-progress"></div>
+                </div>
+                <span id="loading-text">Carregando recursos...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Inicial -->
+    <div id="home-screen" class="screen">
+        <div class="container">
+            <div class="home-header">
+                <div class="app-logo">📚</div>
+                <h1>Simulados CNU 2025</h1>
+                <p>Prepare-se para o Concurso Nacional Unificado com nossos simulados baseados no padrão FGV</p>
+                <div class="pwa-features">
+                    <div class="feature-badge">✅ Funciona Offline</div>
+                    <div class="feature-badge">📱 Instalável</div>
+                    <div class="feature-badge">🔔 Lembretes</div>
+                </div>
+            </div>
+            
+            <div class="simulados-grid">
+                <div class="simulado-card" data-simulado="saude_v1">
+                    <div class="simulado-icon">🏥</div>
+                    <h3>Bloco 8 - Saúde</h3>
+                    <p>Sistema Único de Saúde e Vigilância</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Iniciar Simulado</button>
+                </div>
+
+                <div class="simulado-card" data-simulado="regulacao_v1">
+                    <div class="simulado-icon">⚖️</div>
+                    <h3>Bloco 9 - Regulação V1</h3>
+                    <p>Fundamentos da Regulação</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Iniciar Simulado</button>
+                </div>
+
+                <div class="simulado-card" data-simulado="regulacao_v2">
+                    <div class="simulado-icon">🚢</div>
+                    <h3>Bloco 9 - Regulação V2</h3>
+                    <p>Transportes e Impacto Regulatório</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Em Breve</button>
+                </div>
+
+                <div class="simulado-card" data-simulado="regulacao_v3">
+                    <div class="simulado-icon">⚡</div>
+                    <h3>Bloco 9 - Regulação V3</h3>
+                    <p>Setor Elétrico e Telecomunicações</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Em Breve</button>
+                </div>
+
+                <div class="simulado-card" data-simulado="regulacao_v4">
+                    <div class="simulado-icon">✈️</div>
+                    <h3>Bloco 9 - Regulação V4</h3>
+                    <p>Aviação e Saúde Suplementar</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Em Breve</button>
+                </div>
+
+                <div class="simulado-card" data-simulado="regulacao_v5">
+                    <div class="simulado-icon">💼</div>
+                    <h3>Bloco 9 - Regulação V5</h3>
+                    <p>Conceitos Regulatórios Avançados</p>
+                    <div class="simulado-stats">
+                        <span class="stat">⏱️ 90 min</span>
+                        <span class="stat">📝 30 questões</span>
+                        <span class="stat">📊 Intermediário</span>
+                    </div>
+                    <button class="btn btn--primary btn--full-width">Em Breve</button>
+                </div>
+            </div>
+
+            <!-- PWA Settings -->
+            <div class="pwa-settings">
+                <button id="notification-settings" class="btn btn--outline">
+                    🔔 Configurar Lembretes
+                </button>
+                <button id="sync-data" class="btn btn--outline">
+                    🔄 Sincronizar Dados
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Instruções -->
+    <div id="instructions-screen" class="screen">
+        <div class="container">
+            <div class="instructions-content">
+                <h2>Instruções do Simulado</h2>
+                <div id="selected-simulado-info"></div>
+                
+                <div class="instructions-list">
+                    <h3>Importante:</h3>
+                    <ul>
+                        <li>O simulado funciona 100% offline após primeiro carregamento</li>
+                        <li>Tempo total: 90 minutos (1h30min) com cronômetro automático</li>
+                        <li>30 questões objetivas com 5 alternativas cada</li>
+                        <li>Navegação livre entre questões com sistema de marcação</li>
+                        <li>Respostas salvas automaticamente no dispositivo</li>
+                        <li>Resultado detalhado com gabarito e justificativas</li>
+                        <li>Progresso sincronizado quando voltar online</li>
+                    </ul>
+                </div>
+                
+                <div class="offline-features">
+                    <h3>Recursos Offline:</h3>
+                    <div class="feature-grid">
+                        <div class="feature-item">
+                            <span class="feature-icon">📱</span>
+                            <span>Totalmente offline</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">💾</span>
+                            <span>Dados salvos localmente</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">🔄</span>
+                            <span>Sync automática</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">⚡</span>
+                            <span>Carregamento rápido</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="instructions-actions">
+                    <button class="btn btn--outline" id="back-to-home">Voltar</button>
+                    <button class="btn btn--primary" id="start-exam">Começar Simulado</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Simulado -->
+    <div id="exam-screen" class="screen">
+        <!-- Header do Simulado -->
+        <header class="exam-header">
+            <div class="container">
+                <div class="header-content">
+                    <h2 id="exam-title"></h2>
+                    <div class="exam-controls">
+                        <div class="timer" id="timer">90:00</div>
+                        <div class="progress-info">
+                            <span id="question-counter">1/30</span>
+                        </div>
+                        <div class="connection-status" id="connection-status">
+                            <span class="status-indicator offline" id="status-indicator"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="exam-content">
+            <div class="container">
+                <div class="exam-layout">
+                    <!-- Sidebar com navegação -->
+                    <aside class="question-sidebar">
+                        <h4>Questões</h4>
+                        <div class="question-grid" id="question-grid"></div>
+                        <div class="legend">
+                            <div class="legend-item">
+                                <div class="legend-dot answered"></div>
+                                <span>Respondida</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot marked"></div>
+                                <span>Marcada</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-dot current"></div>
+                                <span>Atual</span>
+                            </div>
+                        </div>
+                        <div class="sync-status" id="sync-status">
+                            <div class="sync-indicator">💾</div>
+                            <div class="sync-text">Salvo localmente</div>
+                        </div>
+                    </aside>
+
+                    <!-- Área principal da questão -->
+                    <main class="question-area">
+                        <div class="question-card">
+                            <div class="question-header">
+                                <div class="question-info">
+                                    <span class="question-number" id="current-question-number">Questão 1</span>
+                                    <span class="question-subject" id="current-question-subject"></span>
+                                </div>
+                                <div class="question-actions">
+                                    <button class="btn btn--outline btn--sm mark-question" id="mark-question">
+                                        <span class="mark-icon">🔖</span> Marcar
+                                    </button>
+                                    <button class="btn btn--outline btn--sm" id="text-to-speech">
+                                        🔊
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="question-content">
+                                <div class="question-text" id="question-text"></div>
+                                <div class="alternatives" id="alternatives"></div>
+                            </div>
+                        </div>
+
+                        <div class="question-navigation">
+                            <button class="btn btn--outline" id="prev-question">← Anterior</button>
+                            <div class="nav-center">
+                                <button class="btn btn--secondary" id="review-answers">Revisar Respostas</button>
+                            </div>
+                            <button class="btn btn--outline" id="next-question">Próxima →</button>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Revisão -->
+    <div id="review-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Revisão de Respostas</h3>
+                <button class="modal-close" id="close-review">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="review-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="answered-count">0</span>
+                        <span class="stat-label">Respondidas</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="marked-count">0</span>
+                        <span class="stat-label">Marcadas</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="remaining-count">30</span>
+                        <span class="stat-label">Restantes</span>
+                    </div>
+                </div>
+                <div class="review-grid" id="review-grid"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="close-review-btn">Continuar</button>
+                <button class="btn btn--primary" id="finish-exam">Finalizar Simulado</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Finalizar Simulado</h3>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja finalizar o simulado? Você não poderá alterar suas respostas depois.</p>
+                <div class="confirm-stats">
+                    <p><strong id="final-answered-count">0</strong> questões respondidas de 30</p>
+                    <p><strong id="final-remaining-count">30</strong> questões não respondidas</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="cancel-finish">Cancelar</button>
+                <button class="btn btn--primary" id="confirm-finish">Finalizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Notificações -->
+    <div id="notification-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configurar Lembretes</h3>
+                <button class="modal-close" id="close-notification">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="notification-settings">
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="daily-reminder" checked>
+                            Lembrete diário de estudos (19h)
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="weekly-progress" checked>
+                            Relatório semanal de progresso
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="incomplete-exam" checked>
+                            Lembrar simulados incompletos
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="cancel-notifications">Cancelar</button>
+                <button class="btn btn--primary" id="save-notifications">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Resultado -->
+    <div id="results-screen" class="screen">
+        <div class="container">
+            <div class="results-header">
+                <h2>Resultado do Simulado</h2>
+                <div class="results-summary">
+                    <div class="score-circle">
+                        <div class="score-number" id="final-score">0%</div>
+                        <div class="score-label">Acertos</div>
+                    </div>
+                    <div class="results-stats">
+                        <div class="stat-card success">
+                            <div class="stat-number" id="correct-answers">0</div>
+                            <div class="stat-label">Acertos</div>
+                        </div>
+                        <div class="stat-card error">
+                            <div class="stat-number" id="wrong-answers">0</div>
+                            <div class="stat-label">Erros</div>
+                        </div>
+                        <div class="stat-card info">
+                            <div class="stat-number" id="blank-answers">0</div>
+                            <div class="stat-label">Em Branco</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-sharing">
+                    <button class="btn btn--outline" id="share-result">📤 Compartilhar Resultado</button>
+                    <button class="btn btn--outline" id="save-result">💾 Salvar Histórico</button>
+                </div>
+            </div>
+
+            <div class="results-details">
+                <div class="performance-by-subject">
+                    <h3>Desempenho por Matéria</h3>
+                    <div id="subject-performance"></div>
+                </div>
+
+                <div class="answer-sheet">
+                    <h3>Gabarito Detalhado</h3>
+                    <div id="detailed-answers"></div>
+                </div>
+            </div>
+
+            <div class="results-actions">
+                <button class="btn btn--outline" id="new-exam">Novo Simulado</button>
+                <button class="btn btn--primary" id="view-answers">Ver Gabarito Completo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Gabarito -->
+    <div id="answer-key-screen" class="screen">
+        <div class="container">
+            <div class="answer-key-header">
+                <h2>Gabarito Completo</h2>
+                <button class="btn btn--outline" id="back-to-results">← Voltar aos Resultados</button>
+            </div>
+            
+            <div class="answer-key-content">
+                <div id="answer-key-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
