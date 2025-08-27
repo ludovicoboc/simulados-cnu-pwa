@@ -1,0 +1,59 @@
+{
+  "name": "simulados-cnu-2025",
+  "version": "2.0.0",
+  "description": "PWA para simulados do Concurso Nacional Unificado (CNU) 2025 - Funciona 100% offline",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve -s . -p 3000 --cors",
+    "build": "echo 'Static PWA - No build required'",
+    "deploy": "vercel --prod",
+    "deploy:preview": "vercel",
+    "lighthouse": "npx lighthouse http://localhost:3000 --only-categories=pwa --output=html --output-path=./lighthouse-report.html",
+    "lighthouse:mobile": "npx lighthouse http://localhost:3000 --preset=perf --form-factor=mobile --output=html --output-path=./lighthouse-mobile.html",
+    "validate:pwa": "npx pwa-asset-generator --help && echo 'Use: npx pwa-asset-generator logo.svg icons/'",
+    "test:sw": "node -e \"console.log('Service Worker validation would go here')\"",
+    "icons:generate": "python generate_icons.py",
+    "serve:https": "npx serve -s . -p 3000 --ssl-cert ./localhost.pem --ssl-key ./localhost-key.pem"
+  },
+  "keywords": [
+    "cnu",
+    "concurso",
+    "simulado",
+    "pwa",
+    "offline",
+    "android",
+    "estudos",
+    "fgv",
+    "regulacao",
+    "saude"
+  ],
+  "author": "Equipe CNU 2025",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seu-usuario/simulados-cnu-pwa.git"
+  },
+  "homepage": "https://simulados-cnu-2025.vercel.app",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "devDependencies": {
+    "lighthouse": "^10.4.0",
+    "serve": "^14.2.4"
+  },
+  "pwa": {
+    "name": "Simulados CNU 2025",
+    "short_name": "CNU 2025",
+    "theme_color": "#1e40af",
+    "background_color": "#f8fafc",
+    "display": "standalone",
+    "scope": "/",
+    "start_url": "/"
+  },
+  "vercel": {
+    "framework": "static",
+    "outputDirectory": ".",
+    "buildCommand": "echo 'No build required'",
+    "devCommand": "npx serve -s . -p 3000"
+  }
+}

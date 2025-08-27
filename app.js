@@ -66,15 +66,22 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
     checkConnectionStatus();
     loadSavedData();
+    loadImportedSimulados(); // Carregar simulados importados
     showLoadingScreen();
+    
+    // Inicializar funcionalidades Android e importação
+    setTimeout(() => {
+        initializeAndroidFeatures();
+        initializeImportInterface();
+    }, 1000);
 });
 
 // PWA Functions
 async function initializePWA() {
     try {
-        // Register Service Worker
+        // Register Service Worker Otimizado
         if ('serviceWorker' in navigator) {
-            const registration = await navigator.serviceWorker.register('/sw.js');
+            const registration = await navigator.serviceWorker.register('./sw.js');
             swRegistration = registration;
             console.log('Service Worker registered:', registration);
             
@@ -1403,153 +1410,813 @@ document.addEventListener('visibilitychange', function() {
     }
 });
 
-// Service Worker for offline functionality
-const SW_CODE = `
-const CACHE_NAME = 'cnu-pwa-v2';
-const STATIC_CACHE = 'cnu-static-v2';
-const DYNAMIC_CACHE = 'cnu-dynamic-v2';
+// Service Worker já está em arquivo separado (sw.js)
+// Funcionalidades adicionais de PWA
 
-const STATIC_ASSETS = [
-    '/',
-    '/index.html',
-    '/style.css',
-    '/app.js',
-    '/manifest.json'
-];
+// Comunicação com Service Worker
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+        const { type, data } = event.data;
+        
+        switch (type) {
+            case 'CACHE_STATUS_UPDATE':
+                updateCacheStatusUI(data);
+                break;
+            case 'SYNC_COMPLETE':
+                showNotification('Sincronização concluída', 'Dados enviados com sucesso!');
+                break;
+            case 'UPDATE_AVAILABLE':
+                showUpdateBanner();
+                break;
+        }
+    });
 
-// Install event
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(STATIC_CACHE)
-            .then((cache) => cache.addAll(STATIC_ASSETS))
-            .then(() => self.skipWaiting())
-    );
-});
+    // Solicitar status do cache
+    navigator.serviceWorker.ready.then(registration => {
+        const messageChannel = new MessageChannel();
+        messageChannel.port1.onmessage = (event) => {
+            updateCacheStatusUI(event.data);
+        };
+        
+        registration.active.postMessage({
+            type: 'GET_CACHE_STATUS'
+        }, [messageChannel.port2]);
+    });
+}
 
-// Activate event
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME && cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE) {
-                        return caches.delete(cacheName);
-                    }
-                })
-            );
-        }).then(() => self.clients.claim())
-    );
-});
-
-// Fetch event
-self.addEventListener('fetch', (event) => {
-    event.respondWith(
-        caches.match(event.request)
-            .then((response) => {
-                if (response) {
-                    return response;
-                }
-                
-                return fetch(event.request).then((response) => {
-                    if (!response || response.status !== 200 || response.type !== 'basic') {
-                        return response;
-                    }
-                    
-                    const responseToCache = response.clone();
-                    caches.open(DYNAMIC_CACHE)
-                        .then((cache) => {
-                            cache.put(event.request, responseToCache);
-                        });
-                    
-                    return response;
-                });
-            })
-            .catch(() => {
-                // Return offline page for navigation requests
-                if (event.request.mode === 'navigate') {
-                    return caches.match('/index.html');
-                }
-            })
-    );
-});
-
-// Background sync
-self.addEventListener('sync', (event) => {
-    if (event.tag === 'background-sync-results') {
-        event.waitUntil(syncResults());
+// Atualizar UI com status do cache
+function updateCacheStatusUI(cacheStatus) {
+    const statusElement = document.getElementById('sync-status');
+    if (statusElement) {
+        const totalEntries = Object.values(cacheStatus).reduce((sum, cache) => sum + cache.entries, 0);
+        statusElement.querySelector('.sync-text').textContent = `${totalEntries} itens salvos offline`;
     }
-});
+}
 
-// Push notifications
-self.addEventListener('push', (event) => {
-    const options = {
-        body: event.data ? event.data.text() : 'Hora de estudar!',
-        icon: '/icons/icon-192x192.png',
-        badge: '/icons/badge-72x72.png',
-        vibrate: [100, 50, 100],
-        data: {
-            dateOfArrival: Date.now(),
-            primaryKey: 1
-        },
-        actions: [
-            {
-                action: 'explore',
-                title: 'Fazer Simulado',
-                icon: '/icons/checkmark.png'
-            },
-            {
-                action: 'close',
-                title: 'Fechar',
-                icon: '/icons/xmark.png'
-            }
-        ]
+// ========================================
+// FUNCIONALIDADES ANDROID NATIVAS
+// ========================================
+
+// Haptic Feedback para Android
+function vibrate(pattern = 50) {
+    if ('vibrate' in navigator) {
+        navigator.vibrate(pattern);
+    } else {
+        // Fallback visual para dispositivos sem vibração
+        document.body.classList.add('haptic-feedback');
+        setTimeout(() => document.body.classList.remove('haptic-feedback'), 100);
+    }
+}
+
+// Wake Lock - manter tela ligada durante simulado
+let wakeLock = null;
+
+async function requestWakeLock() {
+    if ('wakeLock' in navigator) {
+        try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            console.log('Wake lock ativado - tela permanecerá ligada');
+            
+            wakeLock.addEventListener('release', () => {
+                console.log('Wake lock liberado');
+            });
+            
+        } catch (err) {
+            console.log('Wake lock não suportado:', err.message);
+        }
+    }
+}
+
+async function releaseWakeLock() {
+    if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+        console.log('Wake lock liberado manualmente');
+    }
+}
+
+// Compartilhamento Nativo Android
+async function shareResult(score, examTitle, totalQuestions) {
+    const shareData = {
+        title: 'Meu resultado CNU 2025',
+        text: `Acabei de fazer o ${examTitle} e consegui ${score}% (${Math.round(score * totalQuestions / 100)}/${totalQuestions} acertos)! Estou me preparando para o CNU 2025. 📚`,
+        url: window.location.origin
     };
     
-    event.waitUntil(
-        self.registration.showNotification('CNU 2025', options)
-    );
-});
-
-// Message handler
-self.addEventListener('message', (event) => {
-    if (event.data && event.data.type === 'SKIP_WAITING') {
-        self.skipWaiting();
+    if (navigator.share) {
+        try {
+            await navigator.share(shareData);
+            vibrate([50, 30, 50]); // Feedback háptico de sucesso
+            console.log('Compartilhamento realizado com sucesso');
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                console.error('Erro ao compartilhar:', err);
+                fallbackShare(shareData);
+            }
+        }
+    } else {
+        fallbackShare(shareData);
     }
-});
+}
 
-async function syncResults() {
-    // Sync pending results when online
-    try {
-        const response = await fetch('/api/sync-results', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ results: 'pending' })
+// Fallback para dispositivos sem Web Share API
+function fallbackShare(shareData) {
+    if (navigator.clipboard) {
+        const shareText = `${shareData.text}\n\n${shareData.url}`;
+        navigator.clipboard.writeText(shareText).then(() => {
+            showNotification('Link copiado!', 'Cole onde quiser compartilhar seu resultado');
+            vibrate(100);
+        }).catch(() => {
+            showGenericShareDialog(shareData);
         });
+    } else {
+        showGenericShareDialog(shareData);
+    }
+}
+
+// Diálogo genérico de compartilhamento
+function showGenericShareDialog(shareData) {
+    const modal = createModal('Compartilhar Resultado', `
+        <div class="share-options">
+            <p>${shareData.text}</p>
+            <div class="share-buttons">
+                <button class="btn btn--outline" onclick="copyToClipboard('${shareData.text} ${shareData.url}')">
+                    📋 Copiar Texto
+                </button>
+                <button class="btn btn--outline" onclick="shareViaWhatsApp('${encodeURIComponent(shareData.text)}', '${shareData.url}')">
+                    📱 WhatsApp
+                </button>
+            </div>
+        </div>
+    `);
+    showModal(modal);
+}
+
+// Funções auxiliares de compartilhamento
+function copyToClipboard(text) {
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+            showNotification('Copiado!', 'Texto copiado para a área de transferência');
+            vibrate(50);
+        });
+    } else {
+        // Fallback para dispositivos antigos
+        const textArea = document.createElement('textarea');
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        showNotification('Copiado!', 'Texto copiado');
+        vibrate(50);
+    }
+}
+
+function shareViaWhatsApp(text, url) {
+    const whatsappUrl = `https://wa.me/?text=${text}%20${encodeURIComponent(url)}`;
+    window.open(whatsappUrl, '_blank');
+}
+
+// Detectar instalação como TWA (Trusted Web Activity)
+function detectTWA() {
+    return document.referrer.includes('android-app://') || 
+           window.matchMedia('(display-mode: standalone)').matches;
+}
+
+// Feedback háptico para ações do simulado
+function addHapticFeedbackToActions() {
+    // Adicionar feedback às alternativas
+    document.addEventListener('click', function(e) {
+        if (e.target.matches('.alternative, .btn, .question-number')) {
+            vibrate(30); // Feedback leve
+        }
+    });
+    
+    // Feedback mais forte para ações importantes
+    document.addEventListener('click', function(e) {
+        if (e.target.matches('.btn--primary, .finish-btn')) {
+            vibrate([50, 30, 50]); // Padrão de confirmação
+        }
+    });
+}
+
+// Gerenciamento de orientação (forçar retrato)
+function lockOrientation() {
+    if (screen && screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('portrait').catch(() => {
+            // Orientação não pode ser travada
+        });
+    }
+}
+
+// Detectar modo offline melhorado
+function enhancedOfflineDetection() {
+    // Além do navigator.onLine, verificar conectividade real
+    function checkRealConnection() {
+        return fetch('/sw.js', { 
+            method: 'HEAD', 
+            cache: 'no-cache' 
+        }).then(() => true).catch(() => false);
+    }
+    
+    // Verificar periodicamente em background
+    setInterval(async () => {
+        if (navigator.onLine) {
+            const reallyOnline = await checkRealConnection();
+            updateConnectionStatus(reallyOnline);
+        }
+    }, 30000); // Verifica a cada 30 segundos
+}
+
+// Atualizar status de conexão na UI
+function updateConnectionStatus(isOnline) {
+    const statusElement = document.getElementById('connection-status');
+    const indicator = document.getElementById('status-indicator');
+    const offlineStatus = document.getElementById('offline-status');
+    
+    if (indicator) {
+        indicator.className = `status-indicator ${isOnline ? 'online' : 'offline'}`;
+    }
+    
+    if (offlineStatus) {
+        if (isOnline) {
+            offlineStatus.classList.add('hidden');
+        } else {
+            offlineStatus.classList.remove('hidden');
+        }
+    }
+}
+
+// Otimização de performance para Android
+function optimizeForAndroid() {
+    // Adicionar will-change para elementos que vão animar
+    const animatedElements = document.querySelectorAll('.loading-spinner, .progress-fill');
+    animatedElements.forEach(el => {
+        el.style.willChange = 'transform, opacity';
+    });
+    
+    // Otimizar scrolling
+    document.addEventListener('touchstart', function() {}, { passive: true });
+    document.addEventListener('touchmove', function() {}, { passive: true });
+    
+    // Preload de recursos críticos
+    const preloadLinks = [
+        '/icons/icon-192x192.png',
+        '/manifest.json'
+    ];
+    
+    preloadLinks.forEach(href => {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = href.endsWith('.png') ? 'image' : 'fetch';
+        link.href = href;
+        document.head.appendChild(link);
+    });
+}
+
+// Inicializar funcionalidades Android
+function initializeAndroidFeatures() {
+    // Detectar se está rodando como TWA
+    if (detectTWA()) {
+        console.log('Executando como TWA (Trusted Web Activity)');
+        lockOrientation();
+    }
+    
+    // Adicionar feedback háptico
+    addHapticFeedbackToActions();
+    
+    // Melhorar detecção offline
+    enhancedOfflineDetection();
+    
+    // Otimizar para Android
+    optimizeForAndroid();
+    
+    // Ativar wake lock quando iniciar simulado
+    document.addEventListener('examStarted', () => {
+        requestWakeLock();
+    });
+    
+    // Liberar wake lock quando terminar
+    document.addEventListener('examFinished', () => {
+        releaseWakeLock();
+    });
+    
+    console.log('🤖 Funcionalidades Android inicializadas');
+}
+
+// ========================================
+// SISTEMA DE IMPORTAÇÃO DE SIMULADOS JSON
+// ========================================
+
+// Variáveis globais para importação
+let currentImportData = null;
+let importValidationResults = null;
+
+// Schema simplificado para validação rápida
+const SIMULADO_SCHEMA = {
+    required: ['simulado'],
+    simulado: {
+        required: ['id', 'titulo', 'descricao', 'questoes'],
+        properties: {
+            id: { type: 'string', pattern: /^[a-z0-9_]+$/ },
+            titulo: { type: 'string', minLength: 10, maxLength: 200 },
+            descricao: { type: 'string', minLength: 20, maxLength: 500 },
+            questoes: { type: 'array', minItems: 1, maxItems: 100 }
+        }
+    }
+};
+
+// Inicializar interface de importação
+function initializeImportInterface() {
+    const importBtn = document.getElementById('import-simulado');
+    const importModal = document.getElementById('import-modal');
+    const closeBtn = document.getElementById('close-import-modal');
+    const cancelBtn = document.getElementById('cancel-import');
+    const confirmBtn = document.getElementById('confirm-import');
+    const fileInput = document.getElementById('file-input');
+    const fileUploadArea = document.getElementById('file-upload-area');
+    const jsonInput = document.getElementById('json-input');
+
+    // Abrir modal
+    importBtn?.addEventListener('click', () => {
+        importModal?.classList.remove('hidden');
+        resetImportForm();
+    });
+
+    // Fechar modal
+    const closeModal = () => {
+        importModal?.classList.add('hidden');
+        resetImportForm();
+    };
+    
+    closeBtn?.addEventListener('click', closeModal);
+    cancelBtn?.addEventListener('click', closeModal);
+    
+    // Fechar clicando no overlay
+    importModal?.querySelector('.modal-overlay')?.addEventListener('click', closeModal);
+
+    // Upload de arquivo
+    fileUploadArea?.addEventListener('click', () => fileInput?.click());
+    fileInput?.addEventListener('change', handleFileSelect);
+    
+    // Drag and drop
+    fileUploadArea?.addEventListener('dragover', handleDragOver);
+    fileUploadArea?.addEventListener('dragleave', handleDragLeave);
+    fileUploadArea?.addEventListener('drop', handleFileDrop);
+    
+    // Input de texto JSON
+    jsonInput?.addEventListener('input', handleJsonInput);
+    
+    // Confirmar importação
+    confirmBtn?.addEventListener('click', handleImportConfirm);
+    
+    console.log('📂 Interface de importação inicializada');
+}
+
+// Resetar formulário de importação
+function resetImportForm() {
+    const fileInput = document.getElementById('file-input');
+    const jsonInput = document.getElementById('json-input');
+    const fileInfo = document.getElementById('file-info');
+    const previewContent = document.getElementById('preview-content');
+    const validationResults = document.getElementById('validation-results');
+    const confirmBtn = document.getElementById('confirm-import');
+    
+    if (fileInput) fileInput.value = '';
+    if (jsonInput) jsonInput.value = '';
+    if (fileInfo) fileInfo.classList.add('hidden');
+    if (confirmBtn) confirmBtn.disabled = true;
+    
+    if (previewContent) {
+        previewContent.innerHTML = '<p class="text-muted">Selecione um arquivo ou cole o JSON para ver a pré-visualização</p>';
+    }
+    
+    if (validationResults) {
+        validationResults.innerHTML = '';
+    }
+    
+    currentImportData = null;
+    importValidationResults = null;
+}
+
+// Manipular seleção de arquivo
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        processSelectedFile(file);
+    }
+}
+
+// Manipular drag over
+function handleDragOver(event) {
+    event.preventDefault();
+    event.currentTarget.classList.add('drag-over');
+}
+
+// Manipular drag leave
+function handleDragLeave(event) {
+    event.currentTarget.classList.remove('drag-over');
+}
+
+// Manipular drop de arquivo
+function handleFileDrop(event) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    
+    const files = event.dataTransfer.files;
+    if (files.length > 0) {
+        const file = files[0];
+        if (file.type === 'application/json' || file.name.endsWith('.json')) {
+            processSelectedFile(file);
+        } else {
+            showValidationError('Erro', 'Por favor, selecione apenas arquivos JSON (.json)');
+        }
+    }
+}
+
+// Processar arquivo selecionado
+function processSelectedFile(file) {
+    // Validar tamanho (máx 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showValidationError('Arquivo muito grande', 'O arquivo deve ter no máximo 5MB');
+        return;
+    }
+    
+    // Mostrar informações do arquivo
+    showFileInfo(file);
+    
+    // Ler conteúdo do arquivo
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const jsonContent = e.target.result;
+            processJsonContent(jsonContent);
+        } catch (error) {
+            showValidationError('Erro ao ler arquivo', 'Não foi possível ler o conteúdo do arquivo');
+        }
+    };
+    
+    reader.onerror = () => {
+        showValidationError('Erro ao ler arquivo', 'Ocorreu um erro durante a leitura do arquivo');
+    };
+    
+    reader.readAsText(file, 'UTF-8');
+}
+
+// Mostrar informações do arquivo
+function showFileInfo(file) {
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    
+    if (fileName) fileName.textContent = file.name;
+    if (fileSize) fileSize.textContent = formatFileSize(file.size);
+    if (fileInfo) fileInfo.classList.remove('hidden');
+}
+
+// Formatar tamanho do arquivo
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Manipular input de JSON
+function handleJsonInput(event) {
+    const jsonContent = event.target.value.trim();
+    if (jsonContent) {
+        processJsonContent(jsonContent);
+    } else {
+        resetPreview();
+    }
+}
+
+// Processar conteúdo JSON
+function processJsonContent(jsonContent) {
+    try {
+        const parsedData = JSON.parse(jsonContent);
+        validateAndPreviewSimulado(parsedData);
+    } catch (error) {
+        showValidationError('JSON Inválido', `Erro ao fazer parse do JSON: ${error.message}`);
+        resetPreview();
+    }
+}
+
+// Validar e mostrar pré-visualização do simulado
+function validateAndPreviewSimulado(data) {
+    const validation = validateSimuladoData(data);
+    importValidationResults = validation;
+    
+    if (validation.isValid) {
+        currentImportData = data;
+        showSimuladoPreview(data.simulado);
+        showValidationSuccess('Simulado válido', 'O arquivo JSON foi validado com sucesso!');
+        document.getElementById('confirm-import').disabled = false;
+    } else {
+        currentImportData = null;
+        resetPreview();
+        showValidationErrors(validation.errors);
+        document.getElementById('confirm-import').disabled = true;
+    }
+}
+
+// Validar dados do simulado
+function validateSimuladoData(data) {
+    const errors = [];
+    
+    // Verificar estrutura básica
+    if (!data || typeof data !== 'object') {
+        return { isValid: false, errors: [{ field: 'root', message: 'Dados devem ser um objeto JSON válido' }] };
+    }
+    
+    if (!data.simulado) {
+        errors.push({ field: 'simulado', message: 'Campo "simulado" é obrigatório' });
+        return { isValid: false, errors };
+    }
+    
+    const simulado = data.simulado;
+    
+    // Validar campos obrigatórios
+    if (!simulado.id || typeof simulado.id !== 'string') {
+        errors.push({ field: 'simulado.id', message: 'ID do simulado é obrigatório e deve ser uma string' });
+    } else if (!/^[a-z0-9_]+$/.test(simulado.id)) {
+        errors.push({ field: 'simulado.id', message: 'ID deve conter apenas letras minúsculas, números e underscore' });
+    }
+    
+    if (!simulado.titulo || typeof simulado.titulo !== 'string') {
+        errors.push({ field: 'simulado.titulo', message: 'Título é obrigatório e deve ser uma string' });
+    } else if (simulado.titulo.length < 10 || simulado.titulo.length > 200) {
+        errors.push({ field: 'simulado.titulo', message: 'Título deve ter entre 10 e 200 caracteres' });
+    }
+    
+    if (!simulado.descricao || typeof simulado.descricao !== 'string') {
+        errors.push({ field: 'simulado.descricao', message: 'Descrição é obrigatória e deve ser uma string' });
+    } else if (simulado.descricao.length < 20 || simulado.descricao.length > 500) {
+        errors.push({ field: 'simulado.descricao', message: 'Descrição deve ter entre 20 e 500 caracteres' });
+    }
+    
+    if (!Array.isArray(simulado.questoes)) {
+        errors.push({ field: 'simulado.questoes', message: 'Questões devem ser um array' });
+    } else if (simulado.questoes.length === 0) {
+        errors.push({ field: 'simulado.questoes', message: 'Deve haver pelo menos uma questão' });
+    } else if (simulado.questoes.length > 100) {
+        errors.push({ field: 'simulado.questoes', message: 'Máximo de 100 questões permitidas' });
+    }
+    
+    // Validar questões
+    if (Array.isArray(simulado.questoes)) {
+        simulado.questoes.forEach((questao, index) => {
+            validateQuestao(questao, index, errors);
+        });
+    }
+    
+    // Verificar IDs duplicados
+    if (examData[simulado.id]) {
+        errors.push({ field: 'simulado.id', message: `Já existe um simulado com o ID "${simulado.id}"` });
+    }
+    
+    return {
+        isValid: errors.length === 0,
+        errors: errors
+    };
+}
+
+// Validar questão individual
+function validateQuestao(questao, index, errors) {
+    const prefix = `simulado.questoes[${index}]`;
+    
+    if (!questao || typeof questao !== 'object') {
+        errors.push({ field: prefix, message: `Questão ${index + 1} deve ser um objeto` });
+        return;
+    }
+    
+    // Campos obrigatórios
+    if (!questao.numero || typeof questao.numero !== 'number') {
+        errors.push({ field: `${prefix}.numero`, message: `Questão ${index + 1}: Número é obrigatório` });
+    }
+    
+    if (!questao.materia || typeof questao.materia !== 'string') {
+        errors.push({ field: `${prefix}.materia`, message: `Questão ${index + 1}: Matéria é obrigatória` });
+    }
+    
+    if (!questao.enunciado || typeof questao.enunciado !== 'string') {
+        errors.push({ field: `${prefix}.enunciado`, message: `Questão ${index + 1}: Enunciado é obrigatório` });
+    } else if (questao.enunciado.length < 10) {
+        errors.push({ field: `${prefix}.enunciado`, message: `Questão ${index + 1}: Enunciado muito curto` });
+    }
+    
+    // Validar alternativas
+    if (!questao.alternativas || typeof questao.alternativas !== 'object') {
+        errors.push({ field: `${prefix}.alternativas`, message: `Questão ${index + 1}: Alternativas são obrigatórias` });
+    } else {
+        const requiredKeys = ['A', 'B', 'C', 'D', 'E'];
+        requiredKeys.forEach(key => {
+            if (!questao.alternativas[key] || typeof questao.alternativas[key] !== 'string') {
+                errors.push({ field: `${prefix}.alternativas.${key}`, message: `Questão ${index + 1}: Alternativa ${key} é obrigatória` });
+            }
+        });
+    }
+    
+    // Validar gabarito
+    if (!questao.gabarito || !['A', 'B', 'C', 'D', 'E'].includes(questao.gabarito)) {
+        errors.push({ field: `${prefix}.gabarito`, message: `Questão ${index + 1}: Gabarito deve ser A, B, C, D ou E` });
+    }
+}
+
+// Mostrar pré-visualização do simulado
+function showSimuladoPreview(simulado) {
+    const previewContent = document.getElementById('preview-content');
+    
+    const config = simulado.configuracao || {};
+    const tempoMinutos = config.tempoMinutos || 90;
+    const totalQuestoes = simulado.questoes ? simulado.questoes.length : 0;
+    
+    previewContent.innerHTML = `
+        <div class="preview-simulado">
+            <div class="preview-header">
+                <h4 class="preview-title">${simulado.titulo}</h4>
+                <p class="preview-subtitle">${simulado.subtitulo || simulado.descricao}</p>
+            </div>
+            
+            <div class="preview-stats">
+                <div class="preview-stat">
+                    <span class="preview-stat-value">${totalQuestoes}</span>
+                    <div class="preview-stat-label">Questões</div>
+                </div>
+                <div class="preview-stat">
+                    <span class="preview-stat-value">${tempoMinutos}</span>
+                    <div class="preview-stat-label">Minutos</div>
+                </div>
+                <div class="preview-stat">
+                    <span class="preview-stat-value">${simulado.id}</span>
+                    <div class="preview-stat-label">ID</div>
+                </div>
+                <div class="preview-stat">
+                    <span class="preview-stat-value">📂</span>
+                    <div class="preview-stat-label">Importado</div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// Resetar pré-visualização
+function resetPreview() {
+    const previewContent = document.getElementById('preview-content');
+    if (previewContent) {
+        previewContent.innerHTML = '<p class="text-muted">Selecione um arquivo ou cole o JSON para ver a pré-visualização</p>';
+    }
+}
+
+// Mostrar sucesso da validação
+function showValidationSuccess(title, message) {
+    const validationResults = document.getElementById('validation-results');
+    if (validationResults) {
+        validationResults.innerHTML = `
+            <div class="validation-success">
+                <div class="validation-message">
+                    <span class="validation-icon">✅</span>
+                    <div class="validation-text">
+                        <h5 class="validation-title">${title}</h5>
+                        <p class="validation-details">${message}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Mostrar erro simples
+function showValidationError(title, message) {
+    const validationResults = document.getElementById('validation-results');
+    if (validationResults) {
+        validationResults.innerHTML = `
+            <div class="validation-error">
+                <div class="validation-message">
+                    <span class="validation-icon">❌</span>
+                    <div class="validation-text">
+                        <h5 class="validation-title">${title}</h5>
+                        <p class="validation-details">${message}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Mostrar erros de validação
+function showValidationErrors(errors) {
+    const validationResults = document.getElementById('validation-results');
+    if (validationResults && errors.length > 0) {
+        const errorsList = errors.map(error => 
+            `<li><div class="error-path">${error.field}</div>${error.message}</li>`
+        ).join('');
         
-        if (response.ok) {
-            console.log('Results synced successfully');
+        validationResults.innerHTML = `
+            <div class="validation-error">
+                <div class="validation-message">
+                    <span class="validation-icon">❌</span>
+                    <div class="validation-text">
+                        <h5 class="validation-title">Erros de Validação</h5>
+                        <p class="validation-details">Encontrados ${errors.length} erro(s) no arquivo JSON:</p>
+                        <ul class="error-list">${errorsList}</ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Confirmar importação
+async function handleImportConfirm() {
+    if (!currentImportData || !importValidationResults?.isValid) {
+        showNotification('Erro', 'Nenhum simulado válido para importar');
+        return;
+    }
+    
+    try {
+        const simulado = currentImportData.simulado;
+        
+        // Adicionar ao examData
+        examData[simulado.id] = simulado;
+        
+        // Salvar no localStorage
+        saveToLocal('imported_simulados', examData);
+        
+        // Atualizar cache no Service Worker
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({
+                type: 'CACHE_SIMULADO_DATA',
+                data: currentImportData
+            });
+        }
+        
+        // Adicionar card do simulado na tela inicial
+        addSimuladoCard(simulado);
+        
+        // Feedback de sucesso
+        showNotification('Simulado Importado!', `"${simulado.titulo}" foi adicionado com sucesso`);
+        vibrate([100, 50, 100]); // Feedback háptico
+        
+        // Fechar modal
+        document.getElementById('import-modal')?.classList.add('hidden');
+        
+        console.log(`🚀 Simulado "${simulado.id}" importado com sucesso`);
+        
+    } catch (error) {
+        console.error('Erro ao importar simulado:', error);
+        showNotification('Erro na importação', 'Ocorreu um erro ao importar o simulado');
+    }
+}
+
+// Adicionar card do simulado importado na tela
+function addSimuladoCard(simulado) {
+    const simuladosGrid = document.querySelector('.simulados-grid');
+    if (!simuladosGrid) return;
+    
+    const config = simulado.configuracao || {};
+    const tempoMinutos = config.tempoMinutos || 90;
+    const totalQuestoes = simulado.questoes ? simulado.questoes.length : 0;
+    
+    const cardHTML = `
+        <div class="simulado-card" data-simulado="${simulado.id}">
+            <div class="simulado-icon">📂</div>
+            <h3>${simulado.titulo}</h3>
+            <p>${simulado.subtitulo || simulado.descricao}</p>
+            <div class="simulado-stats">
+                <span class="stat">⏱️ ${tempoMinutos} min</span>
+                <span class="stat">📝 ${totalQuestoes} questões</span>
+                <span class="stat">📂 Importado</span>
+            </div>
+            <button class="btn btn--primary btn--full-width">Iniciar Simulado</button>
+        </div>
+    `;
+    
+    simuladosGrid.insertAdjacentHTML('beforeend', cardHTML);
+    
+    // Adicionar event listener ao novo card
+    const newCard = simuladosGrid.lastElementChild;
+    newCard.addEventListener('click', () => {
+        if (newCard.dataset.simulado) {
+            selectSimulado(newCard.dataset.simulado);
+        }
+    });
+}
+
+// Carregar simulados importados do localStorage
+function loadImportedSimulados() {
+    try {
+        const imported = loadFromLocal('imported_simulados');
+        if (imported && typeof imported === 'object') {
+            // Mesclar com examData existente
+            Object.assign(examData, imported);
+            console.log(`📚 ${Object.keys(imported).length} simulados importados carregados`);
         }
     } catch (error) {
-        console.error('Sync failed:', error);
-        throw error;
+        console.error('Erro ao carregar simulados importados:', error);
     }
 }
-`;
 
-// Register service worker dynamically
-if ('serviceWorker' in navigator) {
-    const swBlob = new Blob([SW_CODE], { type: 'application/javascript' });
-    const swUrl = URL.createObjectURL(swBlob);
-    
-    navigator.serviceWorker.register(swUrl)
-        .then((registration) => {
-            console.log('Service Worker registered dynamically');
-        })
-        .catch((error) => {
-            console.error('Service Worker registration failed:', error);
-        });
-}
-
-console.log('CNU 2025 PWA initialized successfully! 🚀');
+console.log('CNU 2025 PWA initialized with optimized Service Worker! 🚀');

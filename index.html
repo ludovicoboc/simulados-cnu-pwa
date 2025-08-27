@@ -170,6 +170,59 @@
                 <button id="sync-data" class="btn btn--outline">
                     🔄 Sincronizar Dados
                 </button>
+                <button id="import-simulado" class="btn btn--outline">
+                    📂 Importar Simulado JSON
+                </button>
+            </div>
+
+            <!-- Modal de Importação de Simulados -->
+            <div id="import-modal" class="modal hidden">
+                <div class="modal-overlay"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>📂 Importar Simulado</h3>
+                        <button class="modal-close" id="close-import-modal">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="import-section">
+                            <h4>Selecionar arquivo JSON</h4>
+                            <div class="file-upload-area" id="file-upload-area">
+                                <input type="file" id="file-input" accept=".json" style="display: none;">
+                                <div class="upload-content">
+                                    <div class="upload-icon">📄</div>
+                                    <p>Clique aqui ou arraste um arquivo JSON</p>
+                                    <small>Formato: simulado-nome.json (máx. 5MB)</small>
+                                </div>
+                            </div>
+                            
+                            <div class="file-info hidden" id="file-info">
+                                <h5>Arquivo selecionado:</h5>
+                                <div class="file-details">
+                                    <span class="file-name" id="file-name"></span>
+                                    <span class="file-size" id="file-size"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="import-section">
+                            <h4>Ou colar JSON diretamente</h4>
+                            <textarea id="json-input" placeholder="Cole o conteúdo JSON do simulado aqui..." rows="8"></textarea>
+                        </div>
+                        
+                        <div class="import-section">
+                            <h4>Pré-visualização</h4>
+                            <div class="preview-content" id="preview-content">
+                                <p class="text-muted">Selecione um arquivo ou cole o JSON para ver a pré-visualização</p>
+                            </div>
+                        </div>
+                        
+                        <div class="validation-results" id="validation-results"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn--outline" id="cancel-import">Cancelar</button>
+                        <button class="btn btn--primary" id="confirm-import" disabled>Importar Simulado</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -1,0 +1,43 @@
+# Headers para otimização PWA
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), interest-cohort=()
+
+# Service Worker - sem cache para sempre obter versão mais recente
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+
+# Manifest - cache por 1 dia
+/manifest.json
+  Cache-Control: public, max-age=86400, s-maxage=86400
+  Content-Type: application/manifest+json
+
+# Ícones - cache por 1 ano (immutable)
+/icons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Arquivos estáticos - cache por 1 dia
+*.js
+  Cache-Control: public, max-age=86400, s-maxage=86400
+
+*.css
+  Cache-Control: public, max-age=86400, s-maxage=86400
+
+*.html
+  Cache-Control: public, max-age=3600, s-maxage=3600
+
+# Exemplos JSON - cache curto
+/exemplos/*
+  Cache-Control: public, max-age=3600, s-maxage=3600
+
+# Favicon
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+
+# Root - cache muito curto
+/
+  Cache-Control: public, max-age=300, s-maxage=300

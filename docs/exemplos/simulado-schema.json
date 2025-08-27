@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Schema para Simulados CNU 2025",
+  "description": "Esquema de validação para arquivos JSON de simulados do CNU 2025",
+  "type": "object",
+  "required": ["simulado"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Referência ao schema utilizado"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Metadados do simulado",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Versão do formato (semantic versioning)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação (ISO 8601)"
+        },
+        "author": {
+          "type": "string",
+          "description": "Autor do simulado"
+        },
+        "source": {
+          "type": "string",
+          "description": "Fonte das questões (ex: FGV, CESPE)"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags para categorização"
+        }
+      }
+    },
+    "simulado": {
+      "type": "object",
+      "required": ["id", "titulo", "descricao", "questoes"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "description": "Identificador único do simulado (formato: snake_case)"
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 200,
+          "description": "Título principal do simulado"
+        },
+        "subtitulo": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Subtítulo explicativo"
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 500,
+          "description": "Descrição detalhada do simulado"
+        },
+        "instrucoes": {
+          "type": "string",
+          "description": "Instruções específicas para o simulado"
+        },
+        "configuracao": {
+          "type": "object",
+          "properties": {
+            "tempoMinutos": {
+              "type": "integer",
+              "minimum": 15,
+              "maximum": 300,
+              "description": "Tempo limite em minutos"
+            },
+            "totalQuestoes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 100,
+              "description": "Número total de questões"
+            },
+            "pontuacaoMaxima": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 1000,
+              "description": "Pontuação máxima possível"
+            },
+            "notaMinima": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Nota mínima para aprovação"
+            },
+            "permitirRevisao": {
+              "type": "boolean",
+              "description": "Permite revisão das questões"
+            },
+            "embaralharQuestoes": {
+              "type": "boolean",
+              "description": "Embaralhar ordem das questões"
+            },
+            "embaralharAlternativas": {
+              "type": "boolean", 
+              "description": "Embaralhar ordem das alternativas"
+            },
+            "mostrarGabaritoAoFinal": {
+              "type": "boolean",
+              "description": "Mostrar gabarito ao finalizar"
+            }
+          }
+        },
+        "areas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["nome", "peso"],
+            "properties": {
+              "nome": {
+                "type": "string",
+                "description": "Nome da área de conhecimento"
+              },
+              "peso": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10,
+                "description": "Peso da área na pontuação final"
+              },
+              "questoesMin": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Número mínimo de questões da área"
+              },
+              "questoesMax": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Número máximo de questões da área"
+              }
+            }
+          }
+        },
+        "questoes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["numero", "materia", "enunciado", "alternativas", "gabarito"],
+            "properties": {
+              "numero": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Número sequencial da questão"
+              },
+              "materia": {
+                "type": "string",
+                "description": "Matéria da questão"
+              },
+              "area": {
+                "type": "string",
+                "description": "Subárea específica"
+              },
+              "dificuldade": {
+                "type": "string",
+                "enum": ["fácil", "média", "difícil", "alta"],
+                "description": "Nível de dificuldade"
+              },
+              "peso": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 10,
+                "default": 1.0,
+                "description": "Peso da questão na pontuação"
+              },
+              "enunciado": {
+                "type": "string",
+                "minLength": 10,
+                "description": "Texto do enunciado da questão"
+              },
+              "alternativas": {
+                "type": "object",
+                "required": ["A", "B", "C", "D", "E"],
+                "properties": {
+                  "A": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Alternativa A"
+                  },
+                  "B": {
+                    "type": "string", 
+                    "minLength": 1,
+                    "description": "Alternativa B"
+                  },
+                  "C": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Alternativa C"
+                  },
+                  "D": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Alternativa D"
+                  },
+                  "E": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Alternativa E"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "gabarito": {
+                "type": "string",
+                "enum": ["A", "B", "C", "D", "E"],
+                "description": "Resposta correta"
+              },
+              "justificativa": {
+                "type": "string",
+                "description": "Explicação da resposta correta"
+              },
+              "referencias": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Referências bibliográficas ou legais"
+              },
+              "comentarios": {
+                "type": "string",
+                "description": "Comentários adicionais sobre a questão"
+              },
+              "imagem": {
+                "type": "string",
+                "format": "uri",
+                "description": "URL da imagem associada (opcional)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "estatisticas": {
+      "type": "object",
+      "description": "Dados estatísticos do simulado (opcional)",
+      "properties": {
+        "tempoMedioRealizacao": {
+          "type": "number",
+          "description": "Tempo médio de realização em minutos"
+        },
+        "taxaAprovacao": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Taxa de aprovação em percentual"
+        },
+        "notaMedia": {
+          "type": "number",
+          "description": "Nota média obtida"
+        },
+        "questoesMaisErradas": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Números das questões com maior índice de erro"
+        },
+        "questoesMaisAcertadas": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "description": "Números das questões com maior índice de acerto"
+        }
+      }
+    }
+  }
+}

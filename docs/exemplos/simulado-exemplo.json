@@ -1,0 +1,160 @@
+{
+  "$schema": "./simulado-schema.json",
+  "metadata": {
+    "version": "1.0.0",
+    "createdAt": "2025-01-15T10:00:00Z",
+    "author": "Equipe CNU 2025",
+    "source": "FGV",
+    "tags": ["exemplo", "demo", "regulação"]
+  },
+  "simulado": {
+    "id": "regulacao_exemplo_v1",
+    "titulo": "SIMULADO CNU 2025 - REGULAÇÃO (EXEMPLO)",
+    "subtitulo": "Agências Reguladoras e Marco Legal",
+    "descricao": "Simulado exemplo demonstrando o formato JSON para importação de novos simulados",
+    "instrucoes": "25 questões baseadas no padrão FGV. Tempo: 75 minutos. Este é um simulado de exemplo para demonstrar a funcionalidade de importação.",
+    "configuracao": {
+      "tempoMinutos": 75,
+      "totalQuestoes": 25,
+      "pontuacaoMaxima": 100,
+      "notaMinima": 50,
+      "permitirRevisao": true,
+      "embaralharQuestoes": false,
+      "embaralharAlternativas": false,
+      "mostrarGabaritoAoFinal": true
+    },
+    "areas": [
+      {
+        "nome": "Língua Portuguesa",
+        "peso": 1.0,
+        "questoesMin": 5,
+        "questoesMax": 10
+      },
+      {
+        "nome": "Conhecimentos Específicos - Regulação", 
+        "peso": 2.0,
+        "questoesMin": 15,
+        "questoesMax": 20
+      }
+    ],
+    "questoes": [
+      {
+        "numero": 1,
+        "materia": "Língua Portuguesa",
+        "area": "Interpretação de Texto",
+        "dificuldade": "média",
+        "peso": 1.0,
+        "enunciado": "Leia o texto a seguir:\n\n\"As agências reguladoras constituem um modelo de administração pública que busca conciliar a necessidade de intervenção estatal com a eficiência dos mecanismos de mercado. Criadas a partir da década de 1990, essas entidades têm como objetivo principal regular setores específicos da economia, garantindo tanto a qualidade dos serviços prestados quanto a livre concorrência.\"\n\nNo contexto apresentado, a palavra 'conciliar' pode ser substituída, sem alteração de sentido, por:",
+        "alternativas": {
+          "A": "separar definitivamente os conceitos conflitantes.",
+          "B": "harmonizar interesses aparentemente contraditórios.", 
+          "C": "priorizar exclusivamente os mecanismos estatais.",
+          "D": "eliminar completamente a interferência governamental.",
+          "E": "substituir integralmente o modelo regulatório anterior."
+        },
+        "gabarito": "B",
+        "justificativa": "A palavra 'conciliar' significa harmonizar ou compatibilizar elementos que podem parecer opostos. No contexto, refere-se à harmonização entre intervenção estatal e eficiência de mercado, tornando a alternativa B a correta.",
+        "referencias": [
+          "GRAU, Erin Rocha. O direito posto e o direito pressuposto. 7ª ed. São Paulo: Malheiros, 2008.",
+          "Decreto-Lei nº 200/1967 - Organização da Administração Federal"
+        ],
+        "comentarios": "Questão que avalia interpretação textual e sinonímia no contexto da regulação."
+      },
+      {
+        "numero": 2,
+        "materia": "Conhecimentos Específicos - Regulação",
+        "area": "Direito Regulatório", 
+        "dificuldade": "alta",
+        "peso": 2.0,
+        "enunciado": "Segundo a Lei nº 9.986/2000, que dispõe sobre a gestão de recursos humanos das agências reguladoras, os dirigentes das agências reguladoras:",
+        "alternativas": {
+          "A": "são nomeados livremente pelo Presidente da República, sem necessidade de aprovação.",
+          "B": "têm mandato fixo e só podem ser destituídos por decisão judicial transitada em julgado.",
+          "C": "são escolhidos por meio de concurso público específico para cargos de direção.",
+          "D": "têm mandato fixo e só podem ser destituídos nos casos previstos em lei.",
+          "E": "são eleitos pelos servidores efetivos de cada agência reguladora."
+        },
+        "gabarito": "D",
+        "justificativa": "De acordo com a Lei nº 9.986/2000, os dirigentes das agências reguladoras têm mandato fixo (estabilidade temporária) e só podem ser destituídos nas hipóteses expressamente previstas em lei, como renúncia, condenação judicial transitada em julgado ou processo administrativo disciplinar.",
+        "referencias": [
+          "Lei nº 9.986/2000, art. 9º",
+          "ARAGÃO, Alexandre Santos de. Agências Reguladoras. Rio de Janeiro: Forense, 2005."
+        ],
+        "comentarios": "Questão sobre garantias de independência dos dirigentes de agências reguladoras."
+      },
+      {
+        "numero": 3,
+        "materia": "Conhecimentos Específicos - Regulação",
+        "area": "Teoria da Regulação",
+        "dificuldade": "média",
+        "peso": 2.0,
+        "enunciado": "Na teoria econômica da regulação, o conceito de 'falha de mercado' justifica a intervenção regulatória. Assinale a opção que NÃO representa uma típica falha de mercado:",
+        "alternativas": {
+          "A": "Monopólio natural em setores de infraestrutura.",
+          "B": "Assimetria de informações entre consumidores e fornecedores.",
+          "C": "Externalidades negativas geradas pela atividade econômica.",
+          "D": "Competição perfeita com múltiplos fornecedores.",
+          "E": "Bens públicos com características de não-excludência."
+        },
+        "gabarito": "D",
+        "justificativa": "A competição perfeita é, na verdade, a situação ideal de mercado, não constituindo uma falha. As demais alternativas representam falhas de mercado que justificam a intervenção regulatória: monopólio natural (A), assimetria de informações (B), externalidades (C) e bens públicos (E).",
+        "referencias": [
+          "PINDYCK, Robert; RUBINFELD, Daniel. Microeconomia. 7ª ed. São Paulo: Pearson, 2010.",
+          "VISCUSI, W. Kip. Economics of Regulation and Antitrust. 4th ed. MIT Press, 2005."
+        ],
+        "comentarios": "Questão conceitual sobre teoria econômica aplicada à regulação."
+      },
+      {
+        "numero": 4,
+        "materia": "Conhecimentos Específicos - Regulação",
+        "area": "Marco Regulatório",
+        "dificuldade": "alta", 
+        "peso": 2.0,
+        "enunciado": "O Marco Legal das Startups (Lei Complementar nº 182/2021) trouxe inovações importantes para o ambiente regulatório brasileiro. Sobre este marco legal, é CORRETO afirmar:",
+        "alternativas": {
+          "A": "Aplica-se exclusivamente a empresas de tecnologia com faturamento superior a R$ 16 milhões anuais.",
+          "B": "Criou o ambiente regulatório experimental (sandbox regulatório) apenas para o setor financeiro.",
+          "C": "Estabeleceu regime jurídico simplificado para fomentar o ambiente de negócios inovador.",
+          "D": "Vedou expressamente a participação de investidores estrangeiros em startups brasileiras.",
+          "E": "Limitou a atuação de startups apenas aos setores tradicionais da economia."
+        },
+        "gabarito": "C", 
+        "justificativa": "A Lei Complementar nº 182/2021 (Marco Legal das Startups) estabeleceu um regime jurídico simplificado e incentivos para fomentar o ambiente de negócios inovador no Brasil, incluindo medidas como o Inova Simples, sandbox regulatório para diversos setores, e facilidades para investimento e contratação.",
+        "referencias": [
+          "Lei Complementar nº 182/2021",
+          "Decreto nº 10.881/2021 - Regulamentação do Marco das Startups"
+        ],
+        "comentarios": "Questão sobre legislação recente e importante para o ambiente regulatório de inovação."
+      },
+      {
+        "numero": 5,
+        "materia": "Língua Portuguesa", 
+        "area": "Gramática",
+        "dificuldade": "fácil",
+        "peso": 1.0,
+        "enunciado": "Considerando as regras de concordância verbal, assinale a opção em que a forma verbal está CORRETA:",
+        "alternativas": {
+          "A": "Fazem cinco anos que as agências reguladoras foram criadas no Brasil.",
+          "B": "Houveram muitas mudanças no marco regulatório brasileiro recentemente.", 
+          "C": "Deve haver razões técnicas para as decisões das agências reguladoras.",
+          "D": "Podem haver conflitos entre diferentes órgãos reguladores.",
+          "E": "Existem críticas que merece ser analisadas cuidadosamente."
+        },
+        "gabarito": "C",
+        "justificativa": "A alternativa C está correta. O verbo 'haver' no sentido de existir é impessoal e deve ficar na 3ª pessoa do singular, assim como o auxiliar 'deve'. As demais opções apresentam erros: A) 'Faz' (impessoal); B) 'Houve' (impessoal); D) 'Pode haver' (auxiliar concorda com verbo principal impessoal); E) 'merecem' (concordância com 'críticas').",
+        "referencias": [
+          "BECHARA, Evanildo. Moderna Gramática Portuguesa. 37ª ed. Rio de Janeiro: Nova Fronteira, 2009.",
+          "CUNHA, Celso; CINTRA, Lindley. Nova Gramática do Português Contemporâneo. 5ª ed. Rio de Janeiro: Lexikon, 2008."
+        ],
+        "comentarios": "Questão sobre concordância verbal com verbos impessoais."
+      }
+    ]
+  },
+  "estatisticas": {
+    "tempoMedioRealizacao": 65,
+    "taxaAprovacao": 45.5,
+    "notaMedia": 62.3,
+    "questoesMaisErradas": [2, 4],
+    "questoesMaisAcertadas": [1, 5]
+  }
+}

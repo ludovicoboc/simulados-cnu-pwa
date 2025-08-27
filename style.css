@@ -2148,3 +2148,530 @@ select.form-control {
     height: 6px;
   }
 }
+
+/* ========================================
+   OTIMIZAÇÕES ANDROID PWA
+   ======================================== */
+
+/* Safe Areas para dispositivos com notch/câmera */
+@supports (padding: env(safe-area-inset-top)) {
+  .exam-header {
+    padding-top: calc(var(--space-16) + env(safe-area-inset-top));
+  }
+  
+  .container {
+    padding-left: calc(var(--space-16) + env(safe-area-inset-left));
+    padding-right: calc(var(--space-16) + env(safe-area-inset-right));
+  }
+  
+  .question-navigation {
+    padding-bottom: calc(var(--space-20) + env(safe-area-inset-bottom));
+  }
+  
+  .pwa-banner {
+    top: calc(var(--space-16) + env(safe-area-inset-top));
+  }
+}
+
+/* Touch Targets otimizados (mínimo 44px para Android) */
+.btn, 
+.alternative,
+.question-number,
+.nav-btn,
+.pwa-install-btn,
+.update-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Prevenção de zoom acidental em inputs/selects */
+input, 
+select, 
+textarea,
+button {
+  font-size: 16px !important; /* Previne zoom automático no iOS */
+}
+
+/* Scrolling suave para Android */
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Otimizações de performance para Android */
+.simulado-card,
+.question-card,
+.alternative,
+.modal-content {
+  transform: translateZ(0); /* Força aceleração de hardware */
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* Feedback visual melhorado para toque */
+@media (hover: none) and (pointer: coarse) {
+  .btn:active,
+  .alternative:active,
+  .simulado-card:active {
+    opacity: 0.8;
+    transform: scale(0.98) translateZ(0);
+    transition: all var(--duration-fast) var(--ease-standard);
+  }
+  
+  .question-number:active {
+    opacity: 0.7;
+    transform: scale(0.95) translateZ(0);
+  }
+}
+
+/* Melhoria de contraste para telas Android */
+@media (prefers-contrast: high) {
+  .btn--primary {
+    background: #0066cc;
+    border: 2px solid #004499;
+  }
+  
+  .alternative {
+    border-width: 2px;
+  }
+  
+  .question-number {
+    border-width: 2px;
+  }
+}
+
+/* Redução de movimento para usuários sensíveis */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .loading-spinner {
+    animation: none;
+  }
+}
+
+/* Otimizações para modo escuro Android */
+@media (prefers-color-scheme: dark) {
+  /* Melhora legibilidade em telas OLED */
+  .question-text {
+    color: #e5e5e5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  
+  .alternative {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Orientação específica para Android */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+  .exam-header {
+    padding: var(--space-8) 0;
+  }
+  
+  .question-area {
+    padding: var(--space-12) 0;
+  }
+  
+  .exam-layout {
+    gap: var(--space-16);
+  }
+}
+
+/* Teclado virtual Android - ajustes de viewport */
+@media screen and (max-height: 500px) {
+  .modal-content {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  
+  .question-sidebar {
+    position: relative;
+    height: auto;
+  }
+}
+
+/* Performance: Will-change para elementos animados */
+.loading-spinner,
+.progress-fill,
+.question-number.current {
+  will-change: transform, opacity;
+}
+
+/* Otimização de renderização para listas longas */
+.question-grid,
+.review-grid {
+  contain: layout style paint;
+}
+
+/* Melhoria de acessibilidade para leitores de tela Android */
+@media (prefers-reduced-transparency: reduce) {
+  .modal-overlay {
+    background: rgba(0, 0, 0, 0.9);
+  }
+  
+  .alternative {
+    background: var(--color-surface);
+  }
+}
+
+/* Ajustes para Android WebView */
+@media screen and (max-width: 480px) {
+  .simulados-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+  
+  .question-navigation {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    padding: var(--space-12);
+    margin: 0;
+  }
+  
+  .exam-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .question-sidebar {
+    order: 2;
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-16);
+  }
+}
+
+/* Prevenção de zoom em double-tap */
+body {
+  touch-action: manipulation;
+}
+
+/* Otimização de scroll para Android */
+.modal-content,
+.question-area {
+  overscroll-behavior: contain;
+}
+
+/* Melhorias para Chrome Android */
+@supports (-webkit-appearance: none) {
+  .btn {
+    -webkit-appearance: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  input[type="radio"] {
+    -webkit-appearance: none;
+  }
+}
+
+/* Feedback háptico visual (quando real não disponível) */
+@keyframes haptic-feedback {
+  0% { transform: scale(1) translateZ(0); }
+  50% { transform: scale(0.98) translateZ(0); }
+  100% { transform: scale(1) translateZ(0); }
+}
+
+.haptic-feedback {
+  animation: haptic-feedback 100ms var(--ease-standard);
+}
+
+/* Otimizações de memória */
+.simulado-card:not(.visible),
+.question-number:not(.visible) {
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 150px;
+}
+
+/* Status bar cor para Android */
+meta[name="theme-color"] {
+  content: var(--color-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  meta[name="theme-color"] {
+    content: var(--color-charcoal-700);
+  }
+}
+
+/* ========================================
+   INTERFACE DE IMPORTAÇÃO JSON
+   ======================================== */
+
+.import-section {
+  margin-bottom: var(--space-24);
+}
+
+.import-section h4 {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.file-upload-area {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-32);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-standard);
+  background: var(--color-bg-1);
+}
+
+.file-upload-area:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg-3);
+}
+
+.file-upload-area.drag-over {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.1);
+  transform: scale(1.02);
+}
+
+.upload-content {
+  pointer-events: none;
+}
+
+.upload-icon {
+  font-size: 3rem;
+  margin-bottom: var(--space-12);
+  opacity: 0.7;
+}
+
+.file-upload-area p {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.file-upload-area small {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.file-info {
+  background: var(--color-bg-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  margin-top: var(--space-12);
+}
+
+.file-info h5 {
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 var(--space-8) 0;
+}
+
+.file-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.file-name {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+  word-break: break-all;
+}
+
+.file-size {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+#json-input {
+  width: 100%;
+  min-height: 150px;
+  padding: var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  resize: vertical;
+  transition: border-color var(--duration-normal) var(--ease-standard);
+}
+
+#json-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+
+.preview-content {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.preview-simulado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.preview-header {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-12);
+}
+
+.preview-title {
+  color: var(--color-text);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.preview-subtitle {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  margin: 0;
+}
+
+.preview-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-12);
+}
+
+.preview-stat {
+  text-align: center;
+  padding: var(--space-8);
+  background: var(--color-bg-2);
+  border-radius: var(--radius-base);
+}
+
+.preview-stat-value {
+  display: block;
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.preview-stat-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-4);
+}
+
+.validation-results {
+  margin-top: var(--space-16);
+}
+
+.validation-success {
+  background: rgba(var(--color-success-rgb), 0.1);
+  border: 1px solid var(--color-success);
+  border-radius: var(--radius-base);
+  padding: var(--space-12);
+  color: var(--color-success);
+}
+
+.validation-error {
+  background: rgba(var(--color-error-rgb), 0.1);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-base);
+  padding: var(--space-12);
+  color: var(--color-error);
+}
+
+.validation-warning {
+  background: rgba(var(--color-warning-rgb), 0.1);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-base);
+  padding: var(--space-12);
+  color: var(--color-warning);
+}
+
+.validation-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.validation-icon {
+  font-size: var(--font-size-lg);
+  margin-top: var(--space-2);
+}
+
+.validation-text {
+  flex: 1;
+}
+
+.validation-title {
+  font-weight: var(--font-weight-medium);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.validation-details {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+  margin: 0;
+}
+
+.error-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-8) 0 0 0;
+}
+
+.error-list li {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid rgba(var(--color-error-rgb), 0.2);
+}
+
+.error-list li:last-child {
+  border-bottom: none;
+}
+
+.error-path {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  background: rgba(var(--color-error-rgb), 0.1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-4);
+}
+
+/* Responsividade para modal de importação */
+@media (max-width: 768px) {
+  .import-section {
+    margin-bottom: var(--space-20);
+  }
+  
+  .file-upload-area {
+    padding: var(--space-20);
+  }
+  
+  .upload-icon {
+    font-size: 2rem;
+  }
+  
+  .preview-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  #json-input {
+    min-height: 120px;
+    font-size: var(--font-size-xs);
+  }
+}
